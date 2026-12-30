@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulasi Pengelolaan Sampah</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;line-height:1.55;color:#14322a;background:linear-gradient(#8fd3f4,#d9f6d0 55%,#3d9b56) fixed}
+header{text-align:center;padding:46px 16px 70px}h1{margin:0;font-size:clamp(30px,5vw,50px);color:#0d4b32}
+.daun{position:fixed;top:-40px;font-size:26px;animation:jatuh 12s linear infinite;z-index:-1}
+@keyframes jatuh{to{transform:translate(90px,110vh) rotate(500deg)}}
+.truk{font-size:46px;width:max-content;animation:jalan 10s linear infinite}
+@keyframes jalan{from{transform:translateX(100vw)}to{transform:translateX(-90px)}}
+nav{position:sticky;top:0;z-index:5;background:#0d4b32;display:flex;flex-wrap:wrap;justify-content:center;padding:8px}
+nav a{color:#fff;text-decoration:none;padding:4px 12px;font-weight:600}
+section{max-width:1000px;width:calc(100% - 20px);margin:24px auto;background:#fffffff2;border-radius:18px;padding:22px;box-shadow:0 10px 30px #0d4b3240}
+h2{margin-top:0;color:#0d4b32;border-bottom:4px solid #7ac943}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{font-weight:600;font-size:14px}input{width:100%;padding:9px;border:2px solid #b5dcc3;border-radius:8px;font-size:16px}
+button{background:#f07c22;color:#fff;border:0;border-radius:8px;padding:11px 20px;font-weight:700;cursor:pointer;margin:12px 6px 6px 0}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+th,td{border:1px solid #c5dfcf;padding:8px 10px;text-align:right}th{background:#0d4b32;color:#fff;text-align:center}
+td:first-child{text-align:left}tr:nth-child(even){background:#eef8ee}tfoot td{background:#ffe9a8;font-weight:700}
+canvas{width:100%;display:block;border-radius:12px;border:1px solid #c5dfcf;background:#fff}
+.box{background:#eef8ee;border-left:5px solid #7ac943;border-radius:8px;padding:10px 14px}
+
+/* Navbar utama */
+.navbar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 20px;
+    background-color: #064e35;
+}
+
+/* Desain setiap menu */
+.nav-item {
+    text-decoration: none;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+
+    /* Desain rectangle */
+    padding: 10px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 8px;
+
+    /* Animasi */
+    transition: all 0.3s ease;
+}
+
+/* Efek ketika kursor diarahkan */
+.nav-item:hover {
+    background-color: white;
+    color: #064e35;
+    border-color: white;
+    transform: translateY(-3px);
+}
+</style>
+</head>
+<body>
+<i class="daun" style="left:8%">🍃</i><i class="daun" style="left:35%;animation-delay:4s">♻️</i><i class="daun" style="left:66%;animation-delay:2s">🍂</i><i class="daun" style="left:90%;animation-delay:7s">🍃</i>
+<header><div class="truk">🚛</div><h1>♻️ Simulasi Pengelolaan Sampah</h1><p>Pemodelan dan Simulasi dengan metode <b>System Dynamics</b></p><h2><p><b>Nama : Fajri Andryan</b> <b>Nim : 24101152630269</b></p></h2></header>
+<nav class="navbar">
+    <a href="#" class="nav-item">Materi</a>
+    <a href="#" class="nav-item">Input</a>
+    <a href="#" class="nav-item">Animasi</a>
+    <a href="#" class="nav-item">Tabel Harian</a>
+    <a href="#" class="nav-item">Perbandingan</a>
+    <a href="#" class="nav-item">Kesimpulan</a>
+</nav>
+
+<section id="materi"><h2>1. Materi dan Langkah Simulasi</h2>
+<p><b>Masalah:</b> tempat sampah sering penuh dan meluap.<br><b>Pertanyaan:</b> jadwal angkut seperti apa yang mencegah tempat sampah penuh?</p>
+<ol><li>Rumuskan masalah.</li><li>Tentukan variabel: <b>stock</b> (isi tempat sampah), <b>flow masuk</b> (sampah harian), <b>flow keluar</b> (diangkut truk).</li><li>Tentukan asumsi: sampah harian acak di sekitar rata-rata, truk datang sesuai jadwal pada sore hari, sampah yang meluap dibersihkan saat truk datang, tempat sampah awalnya kosong.</li><li>Masukkan input.</li><li>Hitung perubahan isi tiap hari.</li><li>Ulangi simulasi minimal 30 kali.</li><li>Bandingkan 2 skenario.</li><li>Tarik kesimpulan.</li></ol>
+<div class="box"><b>Alur tiap hari:</b> Sampah masuk ➜ cek kapasitas ➜ hitung yang tumpah ➜ cek jadwal ➜ truk mengangkut ➜ simpan isi akhir</div>
+</section>
+
+<section id="input"><h2>2. Input Simulasi</h2><div class="grid">
+<label>Rata-rata sampah per hari (kg)<input id="rata" type="number" value="120" min="1"></label>
+<label>Variasi sampah harian (%)<input id="var" type="number" value="25" min="0" max="100"></label>
+<label>Kapasitas tempat sampah (kg)<input id="kap" type="number" value="500" min="1"></label>
+<label>Kapasitas truk (kg)<input id="trk" type="number" value="800" min="1"></label>
+<label>Skenario A: angkut tiap (hari)<input id="iA" type="number" value="5" min="1" max="14"></label>
+<label>Skenario B: angkut tiap (hari)<input id="iB" type="number" value="3" min="1" max="14"></label>
+<label>Lama simulasi (hari)<input id="hari" type="number" value="30" min="7" max="365"></label>
+<label>Biaya sekali angkut (Rp)<input id="biaya" type="number" value="150000" min="0"></label>
+<label>Replikasi (minimal 30)<input id="rep" type="number" value="30" min="30" max="500"></label>
+<label>Seed bilangan acak<input id="seed" type="number" value="2026"></label>
+</div><button onclick="jalankan()">▶ Mulai Simulasi</button><button onclick="unduh()">⬇ Ekspor CSV</button></section>
+
+<section id="animasi"><h2>3. Animasi Dua Skenario</h2>
+<button onclick="main=!main">⏯ Jeda / Lanjut</button><button onclick="t=0;main=true">↺ Ulangi</button>
+<label>Kecepatan<input id="laju" type="range" min="0.3" max="5" step="0.1" value="1"></label>
+<canvas id="kota" width="960" height="430"></canvas></section>
+
+<section id="tabel"><h2>4. Tabel Harian (10 hari pertama, replikasi 1)</h2>
+<div class="box"><b>Cara membaca:</b> Isi akhir = Isi awal ditambah Sampah masuk, dikurangi Tumpah, dikurangi Diangkut. Angka dibulatkan, sehingga bisa selisih 1 kg.</div>
+<div class="scroll" id="harian"></div></section>
+
+<section id="hasil"><h2>5. Perbandingan Rata-rata</h2>
+<div class="scroll" id="ringkas"></div>
+<div class="box"><b>Rata-rata</b> = jumlah hasil semua replikasi dibagi banyaknya replikasi. <b>Simpangan baku</b> = seberapa jauh hasil menyebar dari rata-rata. Makin kecil, makin stabil. <b>Batas bawah dan batas atas</b> = interval kepercayaan 95% untuk rata-rata.</div>
+<h3>Grafik 1: Isi tempat sampah tiap hari (merah A, hijau B)</h3><canvas id="g1" width="960" height="320"></canvas>
+<h3>Grafik 2: Rata-rata sampah tumpah menurut jadwal angkut (kg)</h3><canvas id="g2" width="960" height="320"></canvas></section>
+
+<section id="simpul"><h2>6. Kesimpulan Otomatis</h2><div class="box" id="teks"></div></section>
+
+<script>
+const $=id=>document.getElementById(id), f=(x,d=0)=>x.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+let P,A,B,t=0,main=true,lalu=0;
+function acak(a){return()=>{a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+
+// Model System Dynamics: stock = isi, flow = masuk, tumpah, angkut
+function simulasi(interval,seed){
+ const r=acak(seed),data=[];let isi=0;
+ for(let h=1;h<=P.hari;h++){
+  const awal=isi, masuk=P.rata*(1+(r()*2-1)*P.var/100), total=awal+masuk;
+  const tumpah=Math.max(0,total-P.kap), penuh=Math.min(total,P.kap);
+  const jadwal=h%interval===0, angkut=jadwal?Math.min(penuh,P.trk):0;
+  isi=penuh-angkut;
+  data.push({h,awal,masuk,tumpah,angkut,akhir:isi,persen:penuh/P.kap*100,jadwal});
+ }
+ const jum=k=>data.reduce((a,d)=>a+d[k],0), trip=data.filter(d=>d.jadwal).length;
+ return{data,m:[jum('persen')/P.hari,data.filter(d=>d.tumpah>0).length,jum('tumpah'),jum('angkut'),trip,trip*P.biaya]};
+}
+const nama=['Kapasitas terpakai (%)','Jumlah hari meluap','Total sampah tumpah (kg)','Total sampah diangkut (kg)','Frekuensi angkut (kali)','Biaya angkut (Rp)'];
+
+function replikasi(iv){
+ const run=Array.from({length:P.rep},(_,j)=>simulasi(iv,P.seed+j));
+ const stat=nama.map((_,k)=>{const v=run.map(x=>x.m[k]),mean=v.reduce((a,b)=>a+b)/v.length,
+  sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/(v.length-1)),ci=(1.96+2.4/(v.length-1))*sd/Math.sqrt(v.length);
+  return{mean,sd,bawah:Math.max(0,mean-ci),atas:mean+ci}});
+ return{iv,run,stat};
+}
+
+function jalankan(){
+ const v=(id,lo,hi)=>{const x=Math.min(hi,Math.max(lo,+$(id).value||0));$(id).value=x;return x}, b=(id,lo,hi)=>{const x=Math.round(v(id,lo,hi));$(id).value=x;return x};
+ P={rata:v('rata',1,1e5),var:v('var',0,100),kap:v('kap',1,1e6),trk:v('trk',1,1e6),iA:b('iA',1,14),iB:b('iB',1,14),hari:b('hari',7,365),biaya:v('biaya',0,1e9),rep:b('rep',30,500),seed:b('seed',-1e9,1e9)};
+ A=replikasi(P.iA);B=replikasi(P.iB);
+
+ $('harian').innerHTML=[A,B].map((s,i)=>{const d=s.run[0].data.slice(0,10),avg=k=>f(d.reduce((a,x)=>a+x[k],0)/d.length);
+  return`<h3>Skenario ${'AB'[i]}: diangkut tiap ${s.iv} hari</h3><table><thead><tr><th>Hari</th><th>Isi awal (kg)</th><th>Sampah masuk (kg)</th><th>Tumpah (kg)</th><th>Diangkut (kg)</th><th>Isi akhir (kg)</th></tr></thead><tbody>`+
+  d.map(x=>`<tr><td>Hari ${x.h}${x.jadwal?' 🚛':''}</td>`+['awal','masuk','tumpah','angkut','akhir'].map(k=>`<td>${f(x[k])}</td>`).join('')+'</tr>').join('')+
+  '</tbody><tfoot><tr><td>Rata-rata</td>'+['awal','masuk','tumpah','angkut','akhir'].map(k=>`<td>${avg(k)}</td>`).join('')+'</tr></tfoot></table>'}).join('');
+
+ $('ringkas').innerHTML=[A,B].map((s,i)=>`<h3>Skenario ${'AB'[i]}: tiap ${s.iv} hari (${P.rep} replikasi)</h3><table><tr><th>Ukuran</th><th>Rata-rata</th><th>Simpangan baku</th><th>Batas bawah</th><th>Batas atas</th></tr>`+
+  s.stat.map((x,k)=>`<tr><td>${nama[k]}</td><td><b>${f(x.mean,1)}</b></td><td>${f(x.sd,1)}</td><td>${f(x.bawah,1)}</td><td>${f(x.atas,1)}</td></tr>`).join('')+'</table>').join('');
+
+ const semua=Array.from({length:7},(_,i)=>replikasi(i+1));
+ garis();batang(semua);
+
+ const aman=semua.filter(s=>s.stat[2].mean===0).pop(), ta=A.stat[2].mean,tb=B.stat[2].mean;
+ let k='';
+ if(ta===tb)k=`Kedua skenario menghasilkan rata-rata tumpahan yang sama, yaitu ${f(ta,1)} kg. Biaya A Rp${f(A.stat[5].mean)} dan biaya B Rp${f(B.stat[5].mean)}.`;
+ else{const[n,s,l]=ta<tb?['A',A,B]:['B',B,A];
+  k=`<b>Skenario ${n}</b> (tiap ${s.iv} hari) lebih bersih: rata-rata tumpah ${f(s.stat[2].mean,1)} kg, sedangkan skenario lain ${f(l.stat[2].mean,1)} kg. Biayanya Rp${f(s.stat[5].mean)} dibanding Rp${f(l.stat[5].mean)}.`}
+ $('teks').innerHTML=k+'<br><br>'+(aman?`<b>Rekomendasi:</b> angkut tiap <b>${aman.iv} hari</b>. Ini jadwal paling jarang (dari 1 sampai 7 hari) yang tidak meluap pada semua replikasi, dengan biaya Rp${f(aman.stat[5].mean)}.`:'<b>Rekomendasi:</b> angkut harian pun masih meluap. Perbesar tempat sampah atau truk.')+`<br>Perkiraan kasar: tempat sampah penuh dalam ${f(P.kap/P.rata,1)} hari (kapasitas dibagi rata-rata sampah harian).`;
+ t=0;main=true;
+}
+
+function siap(id){const g=$(id).getContext('2d');g.clearRect(0,0,960,430);g.font='15px sans-serif';g.textAlign='center';return g}
+const kotak=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const tulis=(g,s,x,y,c='#14322a')=>{g.fillStyle=c;g.fillText(s,x,y)};
+const bulat=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+
+function garis(){
+ const g=siap('g1'),X=i=>55+i*880/(P.hari-1),Y=v=>280-v/P.kap*240;
+ [0,.5,1].forEach(q=>{kotak(g,55,Y(q*P.kap),880,1,q===1?'#d33':'#ccc');tulis(g,f(q*P.kap),28,Y(q*P.kap)+5)});
+ [[A,'#d9472b'],[B,'#238b45']].forEach(([s,c])=>{g.strokeStyle=c;g.lineWidth=3;g.beginPath();
+  s.run[0].data.forEach((d,i)=>{const y=Y(d.persen/100*P.kap);i?g.lineTo(X(i),y):g.moveTo(X(i),y)});g.stroke()});
+ tulis(g,'Hari 1',70,305);tulis(g,'Hari '+P.hari,905,305);tulis(g,'Isi sebelum diangkut (kg). Garis merah atas = kapasitas',480,22);
+}
+function batang(s){
+ const g=siap('g2'),m=Math.max(1,...s.map(x=>x.stat[2].mean));
+ s.forEach((x,i)=>{const v=x.stat[2].mean,h=v/m*230,px=60+i*128;
+  kotak(g,px,280-h,80,h||3,v?'#f07c22':'#238b45');tulis(g,f(v),px+40,268-h);tulis(g,'tiap '+(i+1)+' hari',px+40,305)});
+}
+
+function pohon(g,x,y){kotak(g,x-5,y,10,35,'#7a5230');bulat(g,x,y-8,24,'#2f8f46');bulat(g,x-14,y+4,16,'#3da655')}
+function panel(g,s,x,nm,now){
+ const d=s.run[0].data,i=Math.min(P.hari-1,Math.floor(t)),h=d[i],u=t>=P.hari?1:t-i;
+ let tumpuk=0;for(let j=0;j<=i;j++){tumpuk+=d[j].tumpah;if(j<i&&d[j].jadwal)tumpuk=0}
+ let isi=h.awal+h.masuk*Math.min(1,u/.55);isi=Math.min(isi,P.kap);
+ if(h.jadwal&&u>.75){isi-=h.angkut*Math.min(1,(u-.75)/.2);tumpuk=0}
+ const q=isi/P.kap,bx=x+70;
+ kotak(g,bx,180,130,170,'#35524a');kotak(g,bx+8,188,114,154,'#e8efe9');
+ kotak(g,bx+8,342-154*q,114,154*q,q>.9?'#d9472b':q>.65?'#f0a51e':'#4cae50');
+ kotak(g,bx-8,q>.9?160:170,146,12,'#22372f');
+ g.font='bold 24px sans-serif';tulis(g,f(q*100)+'%',bx+65,270);
+ g.font='26px sans-serif';
+ if(u<.55&&t<P.hari)for(let k=0;k<3;k++){const p=(u*4+k/3)%1;tulis(g,['🍌','🥤','📦'][k],bx+30+k*35,95+p*85)}
+ for(let k=0;k<Math.min(12,Math.ceil(tumpuk/25));k++)tulis(g,'🗑️',x+20+(k%6)*38+(k>5?15:0),372+(k>5?22:0));
+ if(tumpuk>0)for(let k=0;k<4;k++)tulis(g,'🪰',bx+65+Math.cos(now/300+k*2)*80,190+Math.sin(now/200+k*3)*35);
+ if(h.jadwal&&u>.55&&t<P.hari){const tx=u<.75?x+470-(u-.55)/.2*190:u<.95?x+280:x+280+(u-.95)/.05*190;
+  g.font='80px sans-serif';tulis(g,'🚛',tx,360)}
+ g.font='bold 16px sans-serif';kotak(g,x+20,12,440,54,'#ffffffdd');
+ tulis(g,`Skenario ${nm}: angkut tiap ${s.iv} hari`,x+240,34);
+ g.font='14px sans-serif';tulis(g,`Hari ${i+1} | Isi ${f(isi)} kg | ${tumpuk>0?'⚠️ MELUAP':'✅ Aman'}`,x+240,56);
+}
+function gambar(now){
+ const dt=Math.min(.05,(now-lalu)/1000);lalu=now;
+ if(main)t=Math.min(P.hari,t+dt*$('laju').value);
+ const g=siap('kota'),langit=g.createLinearGradient(0,0,0,320);
+ langit.addColorStop(0,'#69bdf0');langit.addColorStop(1,'#e3f7ff');kotak(g,0,0,960,430,langit);
+ bulat(g,480,105,30,'#ffd83d');
+ for(let k=0;k<4;k++){const x=(now/70+k*260)%1100-70,y=90+k%2*30;bulat(g,x,y,18,'#fff');bulat(g,x+22,y-8,24,'#fff');bulat(g,x+48,y,18,'#fff')}
+ bulat(g,150,480,220,'#8fce6a');bulat(g,720,520,270,'#79c25a');
+ [330,420,810,900].forEach((x,k)=>{const y=240+k%2*20;kotak(g,x,y,60,70,['#f6c28b','#f29f8f','#b9d7f0','#f7e08c'][k]);
+  g.fillStyle='#a2452f';g.beginPath();g.moveTo(x-8,y);g.lineTo(x+30,y-35);g.lineTo(x+68,y);g.fill();kotak(g,x+22,y+40,16,30,'#6b4a33')});
+ pohon(g,30,290);pohon(g,455,285);pohon(g,520,295);
+ kotak(g,0,350,960,80,'#66707a');for(let x=0;x<960;x+=70)kotak(g,x,400,35,5,'#fff');
+ panel(g,A,0,'A',now);panel(g,B,480,'B',now);kotak(g,479,0,3,430,'#fff');
+ requestAnimationFrame(gambar);
+}
+function unduh(){
+ let s='skenario;interval_hari;replikasi;'+nama.join(';')+'\n';
+ [A,B].forEach((h,n)=>h.run.forEach((r,i)=>s+=['AB'[n],h.iv,i+1,...r.m.map(v=>v.toFixed(2).replace('.',','))].join(';')+'\n'));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download='hasil_sampah.csv';a.click();
+}
+jalankan();requestAnimationFrame(gambar);
+</script>
+</body>
+</html>

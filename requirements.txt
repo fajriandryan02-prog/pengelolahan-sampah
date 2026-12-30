@@ -1,0 +1,3 @@
+# Proyek ini hanya memakai HTML, CSS, dan JavaScript.
+# Tidak ada library atau paket tambahan yang perlu diinstal.
+# Kebutuhan: browser modern (Chrome, Edge, atau Firefox).
